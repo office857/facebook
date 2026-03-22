@@ -1,0 +1,39 @@
+import { Helmet } from 'react-helmet-async';
+
+const team = [
+  { name: 'צחי', role: 'מנכ"ל ואסטרטג ראשי', avatar: 'צ', color: 'linear-gradient(135deg, #1877F2, #0a4da8)' },
+  { name: 'יוסי כהן', role: 'מנהל קמפיינים בכיר', avatar: 'י', color: 'linear-gradient(135deg, #d4a853, #b8860b)' },
+  { name: 'מיכל לוי', role: 'מנהלת קריאייטיב', avatar: 'מ', color: 'linear-gradient(135deg, #ef5350, #c62828)' },
+  { name: 'דנה אברהם', role: 'אנליסטית דאטה', avatar: 'ד', color: 'linear-gradient(135deg, #00c853, #00796b)' },
+];
+
+export default function AboutPage() {
+  return (
+    <>
+      <Helmet>
+        <title>אודות | הצוות שמאחורי ההצלחות בפייסבוק</title>
+        <meta name="description" content="הכירו את הצוות המקצועי שלנו. שנים של ניסיון בפרסום דיגיטלי בפייסבוק עם תוצאות מוכחות." />
+        <link rel="canonical" href="https://fbpro.co.il/about" />
+      </Helmet>
+      <div style={{ paddingTop: 72 }}>
+        <div className="section">
+          <div className="about-hero">
+            <h1>הצוות שמאחורי ההצלחות</h1>
+            <p>צוות של מומחי פרסום דיגיטלי עם שנים של ניסיון בניהול קמפיינים בפייסבוק. אנחנו חיים ונושמים פייסבוק, ואנחנו כאן כדי להביא תוצאות.</p>
+          </div>
+          <h2 className="section-title" style={{ fontSize: 32 }}>הצוות שלנו</h2>
+          <p className="section-subtitle">מקצוענים אמיתיים עם תשוקה לפרסום דיגיטלי</p>
+          <div className="team-grid">
+            {team.map((t, i) => (
+              <div className="team-card" key={i}>
+                <div className="team-avatar" style={{ background: t.color }}>{t.avatar}</div>
+                <h3>{t.name}</h3>
+                <div className="role">{t.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

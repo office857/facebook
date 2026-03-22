@@ -1,0 +1,49 @@
+import { Helmet } from 'react-helmet-async';
+import { Icons } from '../components/Icons';
+
+export default function ContactPage() {
+  return (
+    <>
+      <Helmet>
+        <title>צור קשר | בואו נדבר על הפרסום שלכם בפייסבוק</title>
+        <meta name="description" content="רוצים לשפר את הפרסום בפייסבוק? צרו קשר עוד היום וקבלו ייעוץ חינם." />
+        <link rel="canonical" href="https://fbpro.co.il/contact" />
+      </Helmet>
+      <div style={{ paddingTop: 72 }}>
+        <div className="section">
+          <h1 className="section-title" style={{ fontSize: 48 }}>צרו קשר</h1>
+          <p className="section-subtitle">מוכנים להתחיל? דברו איתנו עוד היום</p>
+          <div className="contact-grid">
+            <div className="contact-form">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="form-group"><label>שם מלא</label><input className="form-input" placeholder="ישראל ישראלי" /></div>
+                <div className="form-group"><label>טלפון</label><input className="form-input" placeholder="050-000-0000" /></div>
+              </div>
+              <div className="form-group"><label>אימייל</label><input className="form-input" placeholder="your@email.com" /></div>
+              <div className="form-group">
+                <label>תקציב חודשי לפרסום</label>
+                <select className="form-input" style={{ cursor: 'pointer' }}>
+                  <option>בחרו תקציב</option>
+                  <option>עד ₪5,000</option>
+                  <option>₪5,000 - ₪15,000</option>
+                  <option>₪15,000 - ₪50,000</option>
+                  <option>מעל ₪50,000</option>
+                </select>
+              </div>
+              <div className="form-group"><label>ספרו לנו על העסק שלכם</label><textarea className="form-input" placeholder="על מה העסק שלכם? מה המטרות שלכם?" /></div>
+              <button className="btn-primary" style={{ alignSelf: 'flex-start' }}>שליחת פנייה {Icons.arrow}</button>
+            </div>
+            <div className="contact-info">
+              <h3>בואו נדבר</h3>
+              <p>אנחנו כאן כדי לעזור לכם להצליח בפייסבוק. שלחו לנו הודעה ונחזור אליכם תוך 24 שעות.</p>
+              <div className="contact-detail"><div className="contact-icon">📞</div><span>03-000-0000</span></div>
+              <div className="contact-detail"><div className="contact-icon">📧</div><span>hello@fbpro.co.il</span></div>
+              <div className="contact-detail"><div className="contact-icon">📍</div><span>תל אביב, רוטשילד 1</span></div>
+              <div className="contact-detail"><div className="contact-icon">⏰</div><span>א׳-ה׳ 09:00-18:00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

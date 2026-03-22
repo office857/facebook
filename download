@@ -1,0 +1,39 @@
+.admin-layout { display: flex; min-height: 100vh; padding-top: 72px; }
+.admin-sidebar {
+  width: 260px; background: var(--bg-secondary); border-left: 1px solid var(--border);
+  padding: 24px 0; flex-shrink: 0; position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: auto;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 24px;
+  color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+  font-size: 14px; font-weight: 500; border: none; background: none;
+  width: 100%; text-align: right; font-family: 'Heebo', sans-serif;
+}
+.sidebar-item:hover { color: var(--text-primary); background: var(--bg-card); }
+.sidebar-item.active { color: var(--accent); background: var(--accent-light); border-left: 3px solid var(--accent); }
+.sidebar-section { padding: 8px 24px; font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 16px; }
+.admin-content { flex: 1; padding: 32px; overflow-y: auto; }
+.admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+.admin-title { font-size: 28px; font-weight: 800; }
+
+.cms-table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.cms-table th { background: var(--bg-elevated); padding: 14px 20px; text-align: right; font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.cms-table td { padding: 14px 20px; border-top: 1px solid var(--border); font-size: 14px; }
+.cms-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.dash-card { background: var(--gradient-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.dash-card-label { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+.dash-card-value { font-size: 32px; font-weight: 800; }
+.dash-card-change { font-size: 12px; color: var(--success); margin-top: 4px; }
+
+.users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.user-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; gap: 16px; align-items: center; }
+.user-avatar { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: white; flex-shrink: 0; }
+.user-info h4 { font-size: 15px; margin-bottom: 2px; }
+.user-info .email { font-size: 12px; color: var(--text-muted); }
+.role-select {
+  background: var(--bg-primary); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 6px 10px; color: var(--text-primary);
+  font-size: 12px; font-family: 'Heebo', sans-serif; cursor: pointer; margin-top: 8px;
+}

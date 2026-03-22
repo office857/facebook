@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useCMS } from '../../context/CMSContext';
+
+const blockTypes = [
+  { type: 'hero', label: '🎯 היירו', desc: 'בלוק ראשי' },
+  { type: 'heading', label: '📝 כותרת', desc: 'H1-H3' },
+  { type: 'text', label: '📄 טקסט', desc: 'פסקה' },
+  { type: 'image', label: '📷 תמונה', desc: 'מדיה' },
+  { type: 'columns', label: '⬜ עמודות', desc: 'לייאאוט' },
+  { type: 'cta', label: '🔘 CTA', desc: 'קריאה לפעולה' },
+  { type: 'spacer', label: '↕️ ספייסר', desc: 'רווח' },
+  { type: 'testimonial', label: '💬 עדות', desc: 'ציטוט' },
+  { type: 'video', label: '📹 וידאו', desc: 'הטמעה' },
+  { type: 'faq', label: '❓ FAQ', desc: 'שאלות' },
+];
+
+const getDefaultContent = (type) => {
+  const map = {
+    hero: { title: 'כותרת ראשית', subtitle: 'תיאור משנה', btnText: 'קריאה לפעולה' },
+    text: { text: 'הוסיפו טקסט כאן...' },
+    heading: { text: 'כותרת', level: 'h2' },
+    image: { src: '', alt: 'תמונה' },
+    columns: { cols: 2, items: ['עמודה 1', 'עמודה 2'] },
+    cta: { title: 'קריאה לפעולה', btnText: 'לחצו כאן' },
+    spacer: { height: 60 },
+    testimonial: { quote: 'ציטוט של לקוח מרוצה', author: 'שם הלקוח' },
+    video: { url: '' },
+    faq: { items: [{ q: 'שאלה 1?', a: 'תשובה 1' }] },
+  };
+  return map[type] || {};
+};
+
+function RenderBlock({ block }) {
+  const c = block.content;
+  switch (block.type) {
+    case 'hero':
+      return <div style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--accent-light)', borderRadius: 12 }}><h1 style={{ fontSize: 32, marginBottom: 8 }}>{c.title}</h1><p style={{ color: 'var(--text-secondary)' }}>{c.subtitle}</p><button className="btn-primary" style={{ marginTop: 16, fontSize: 14 }}>{c.btnText}</button></div>;
+    case 'text':
+      return <p style={{ lineHeight: 1.8, color: 'var(--text-secondary)' }}>{c.text}</p>;
+    case 'heading': {
+      const Tag = c.level || 'h2';
+      return <Tag style={{ fontSize: Tag === 'h1' ? 36 : Tag === 'h2' ? 28 : 22 }}>{c.text}</Tag>;
+    }
+    case 'image':
+      return <div style={{ background: 'var(--bg-elevated)', height: 200, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>📷 {c.alt}</div>;
+    case 'columns':
+      return <div style={{ display: 'grid', gridTemplateColumns: `repeat(${c.cols}, 1fr)`, gap: 16 }}>{c.items.map((item, i) => <div key={i} style={{ background: 'var(--bg-elevated)', padding: 20, borderRadius: 8, textAlign: 'center', color: 'var(--text-secondary)' }}>{item}</div>)}</div>;
+    case 'cta':
+      return <div style={{ textAlign: 'center', padding: 32, background: 'var(--accent-light)', borderRadius: 12 }}><h3>{c.title}</h3><button className="btn-primary" style={{ marginTop: 12, fontSize: 14 }}>{c.btnText}</button></div>;
+    case 'spacer':
+      return <div style={{ height: c.height }} />;
+    case 'testimonial':
+      return <div style={{ padding: 24, borderRight: '3px solid var(--gold)', background: 'var(--bg-elevated)', borderRadius: '0 8px 8px 0' }}><p style={{ fontStyle: 'italic', marginBottom: 8 }}>"{c.quote}"</p><span style={{ color: 'var(--gold)', fontWeight: 600 }}>— {c.author}</span></div>;
+    case 'video':
+      return <div style={{ background: 'var(--bg-elevated)', height: 200, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>📹 וידאו</div>;
+    case 'faq':
+      return <div>{c.items.map((item, i) => <div key={i} style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}><strong>{item.q}</strong><p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{item.a}</p></div>)}</div>;
+    default:
+      return <div>בלוק לא ידוע</div>;
+  }
+}
+
+export default function PageBuilder() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { pages, updatePage, notify } = useCMS();
+  const pg = pages.find((p) => p.id === Number(id));
+  const [blocks, setBlocks] = useState(pg?.content || []);
+  const [selectedBlock, setSelectedBlock] = useState(null);
+
+  if (!pg) return <div style={{ padding: 40 }}>דף לא נמצא</div>;
+
+  const addBlock = (type) => {
+    setBlocks([...blocks, { id: Date.now(), type, content: getDefaultContent(type) }]);
+  };
+  const removeBlock = (bid) => {
+    setBlocks(blocks.filter((b) => b.id !== bid));
+    if (selectedBlock === bid) setSelectedBlock(null);
+  };
+  const moveBlock = (bid, dir) => {
+    const idx = blocks.findIndex((b) => b.id === bid);
+    if ((dir === -1 && idx === 0) || (dir === 1 && idx === blocks.length - 1)) return;
+    const nb = [...blocks];
+    [nb[idx], nb[idx + dir]] = [nb[idx + dir], nb[idx]];
+    setBlocks(nb);
+  };
+
+  return (
+    <>
+      <div className="admin-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <button className="action-btn" onClick={() => navigate('/admin/pages')} style={{ fontSize: 20 }}>→</button>
+          <h1 className="admin-title">בונה דפים: {pg.title}</h1>
+        </div>
+        <button className="btn-primary" style={{ fontSize: 13, padding: '8px 16px' }} onClick={() => {
+          updatePage(pg.id, { content: blocks });
+          notify('הדף נשמר!');
+        }}>💾 שמור שינויים</button>
+      </div>
+      <div className="builder-layout">
+        <div className="builder-blocks">
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, color: 'var(--gold)' }}>⚡ אלמנטים</div>
+          {blockTypes.map((bt) => (
+            <div className="block-item" key={bt.type} onClick={() => addBlock(bt.type)}>
+              <span>{bt.label}</span>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 'auto' }}>{bt.desc}</span>
+            </div>
+          ))}
+        </div>
+        <div className="builder-canvas">
+          {blocks.length === 0 ? (
+            <div className="canvas-empty">
+              <div style={{ fontSize: 48, marginBottom: 16 }}>🎨</div>
+              <h3 style={{ marginBottom: 8 }}>התחילו לבנות את הדף</h3>
+              <p>לחצו על אלמנט בתפריט כדי להוסיף אותו</p>
+            </div>
+          ) : blocks.map((block) => (
+            <div key={block.id} className={`canvas-block ${selectedBlock === block.id ? 'selected' : ''}`} onClick={() => setSelectedBlock(block.id)}>
+              <div className="block-toolbar">
+                <button className="toolbar-btn" onClick={(e) => { e.stopPropagation(); moveBlock(block.id, -1); }}>⬆</button>
+                <button className="toolbar-btn" onClick={(e) => { e.stopPropagation(); moveBlock(block.id, 1); }}>⬇</button>
+                <button className="toolbar-btn" style={{ color: 'var(--error)' }} onClick={(e) => { e.stopPropagation(); removeBlock(block.id); }}>✕</button>
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>{blockTypes.find((b) => b.type === block.type)?.label}</div>
+              <RenderBlock block={block} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

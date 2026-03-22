@@ -1,0 +1,76 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { useCMS } from '../../context/CMSContext';
+import { Icons } from '../../components/Icons';
+import SEOPanel from '../../components/SEOPanel';
+
+export default function PostEditor() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { posts, updatePost, notify } = useCMS();
+  const post = posts.find((p) => p.id === Number(id));
+
+  if (!post) return <div style={{ padding: 40 }}>פוסט לא נמצא</div>;
+
+  const update = (updates) => updatePost(post.id, updates);
+
+  return (
+    <>
+      <div className="admin-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <button className="action-btn" onClick={() => navigate('/admin/posts')} style={{ fontSize: 20 }}>→</button>
+          <h1 className="admin-title">עריכת פוסט</h1>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn-outline" style={{ fontSize: 13, padding: '8px 16px' }} onClick={() => {
+            update({ status: post.status === 'published' ? 'draft' : 'published' });
+            notify(post.status === 'published' ? 'הועבר לטיוטה' : 'הפוסט פורסם!');
+          }}>
+            {post.status === 'published' ? 'טיוטה' : 'פרסם'}
+          </button>
+          <button className="btn-primary" style={{ fontSize: 13, padding: '8px 16px' }} onClick={() => notify('הפוסט נשמר!')}>💾 שמירה</button>
+        </div>
+      </div>
+
+      <div className="editor-container">
+        <div>
+          <div className="editor-main">
+            <div className="panel-field">
+              <label style={{ fontSize: 14, fontWeight: 700 }}>כותרת הפוסט (H1)</label>
+              <input className="panel-input" style={{ fontSize: 22, fontWeight: 800, padding: 14 }} value={post.title} onChange={(e) => update({ title: e.target.value })} />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+              <div className="panel-field"><label>סלאג</label><input className="panel-input" style={{ direction: 'ltr' }} value={post.slug} onChange={(e) => update({ slug: e.target.value })} /></div>
+              <div className="panel-field"><label>קטגוריה</label><input className="panel-input" value={post.category} onChange={(e) => update({ category: e.target.value })} /></div>
+            </div>
+            <div className="panel-field"><label>תקציר</label><textarea className="panel-input" value={post.excerpt} onChange={(e) => update({ excerpt: e.target.value })} /></div>
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>תוכן הפוסט:</div>
+              <div className="classic-toolbar">
+                {['B', 'I', 'U', 'H2', 'H3', '📝', '🔗', '📷', '📹', '⬜', '—'].map((btn, i) => <button key={i}>{btn}</button>)}
+              </div>
+              <div className="classic-editor-body" contentEditable suppressContentEditableWarning style={{ minHeight: 300 }}>
+                <p>{post.content || 'כתבו את תוכן הפוסט כאן...'}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="editor-sidebar-panel">
+          <div className="panel-box">
+            <div className="panel-header">📋 פרטי פוסט</div>
+            <div className="panel-body">
+              <div className="panel-field"><label>מחבר</label><input className="panel-input" value={post.author} onChange={(e) => update({ author: e.target.value })} /></div>
+              <div className="panel-field"><label>תאריך</label><input className="panel-input" type="date" value={post.date} onChange={(e) => update({ date: e.target.value })} /></div>
+            </div>
+          </div>
+          <SEOPanel seo={post.seo} onUpdate={(newSeo) => update({ seo: newSeo })} slug={`/blog/${post.slug}`} />
+          <div className="panel-box">
+            <div className="panel-header">{Icons.code} קוד Head לפוסט</div>
+            <div className="panel-body">
+              <textarea className="code-editor" value={post.headCode} onChange={(e) => update({ headCode: e.target.value })} placeholder="<!-- Schema, scripts -->" style={{ minHeight: 100 }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

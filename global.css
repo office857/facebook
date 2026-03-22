@@ -1,0 +1,69 @@
+import { useAuth } from '../../context/AuthContext';
+import { useCMS } from '../../context/CMSContext';
+import { rolePermissions } from '../../data/permissions';
+import { Icons } from '../../components/Icons';
+
+export default function AccessManagement() {
+  const { users, perms, updateUserRole, addUser } = useAuth();
+  const { notify } = useCMS();
+
+  return (
+    <>
+      <div className="admin-header">
+        <h1 className="admin-title">ניהול הרשאות וגישה</h1>
+        <button className="btn-primary" style={{ fontSize: 14, padding: '10px 20px' }} onClick={() => { addUser(); notify('משתמש חדש נוצר'); }}>
+          {Icons.plus} הוסף משתמש
+        </button>
+      </div>
+
+      <div className="panel-box" style={{ marginBottom: 24 }}>
+        <div className="panel-header">{Icons.lock} מטריצת הרשאות</div>
+        <div className="panel-body" style={{ overflowX: 'auto' }}>
+          <table className="cms-table" style={{ fontSize: 12 }}>
+            <thead>
+              <tr>
+                <th>תפקיד</th><th>דפים</th><th>פוסטים</th><th>SEO</th><th>קוד</th><th>משתמשים</th><th>מדיה</th><th>בונה דפים</th><th>מחיקה</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(rolePermissions).map(([role, rp]) => (
+                <tr key={role}>
+                  <td><span className={`role-badge role-${role}`}>{role}</span></td>
+                  {Object.values(rp).map((v, i) => (
+                    <td key={i} style={{ textAlign: 'center', color: v ? 'var(--success)' : 'var(--error)' }}>{v ? '✓' : '✕'}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="users-grid">
+        {users.map((u) => (
+          <div className="user-card" key={u.id}>
+            <div className="user-avatar" style={{
+              background: u.role === 'admin' ? 'linear-gradient(135deg,#1877F2,#0a4da8)' :
+                u.role === 'editor' ? 'linear-gradient(135deg,#d4a853,#b8860b)' :
+                u.role === 'author' ? 'linear-gradient(135deg,#00c853,#00796b)' : 'linear-gradient(135deg,#666,#444)'
+            }}>{u.avatar}</div>
+            <div className="user-info" style={{ flex: 1 }}>
+              <h4>{u.name}</h4>
+              <div className="email">{u.email}</div>
+              <span className={`role-badge role-${u.role}`}>{u.role}</span>
+              {perms.users && (
+                <select className="role-select" value={u.role} onChange={(e) => { updateUserRole(u.id, e.target.value); notify(`התפקיד של ${u.name} עודכן`); }}>
+                  <option value="admin">Admin</option>
+                  <option value="editor">Editor</option>
+                  <option value="author">Author</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+              )}
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>כניסה: {u.lastLogin}</div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

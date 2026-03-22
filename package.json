@@ -1,0 +1,32 @@
+.builder-layout { display: grid; grid-template-columns: 260px 1fr; gap: 0; min-height: calc(100vh - 72px); }
+.builder-blocks { background: var(--bg-secondary); border-left: 1px solid var(--border); padding: 20px; overflow-y: auto; }
+.builder-canvas { padding: 32px; overflow-y: auto; background: var(--bg-primary); }
+.block-item {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px;
+  margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+}
+.block-item:hover { border-color: var(--accent); background: var(--accent-light); }
+.canvas-block {
+  background: var(--bg-card); border: 2px dashed var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
+  min-height: 80px; position: relative; transition: all 0.2s;
+}
+.canvas-block:hover { border-color: var(--accent); }
+.canvas-block.selected { border-color: var(--accent); border-style: solid; box-shadow: 0 0 0 3px var(--accent-light); }
+.block-toolbar {
+  position: absolute; top: -36px; left: 8px; display: flex; gap: 4px;
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 4px; opacity: 0; transition: opacity 0.2s;
+}
+.canvas-block:hover .block-toolbar, .canvas-block.selected .block-toolbar { opacity: 1; }
+.toolbar-btn {
+  background: none; border: none; color: var(--text-muted); cursor: pointer;
+  padding: 4px 8px; border-radius: 4px; font-size: 12px;
+}
+.toolbar-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+.canvas-empty {
+  text-align: center; padding: 80px 40px; color: var(--text-muted);
+  border: 2px dashed var(--border); border-radius: var(--radius-lg);
+}

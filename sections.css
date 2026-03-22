@@ -1,0 +1,37 @@
+import { Helmet } from 'react-helmet-async';
+import { useCMS } from '../context/CMSContext';
+
+export default function BlogPage() {
+  const { posts } = useCMS();
+  const published = posts.filter((p) => p.status === 'published');
+
+  return (
+    <>
+      <Helmet>
+        <title>בלוג פרסום בפייסבוק | טיפים, מדריכים ועדכונים</title>
+        <meta name="description" content="מדריכים מקצועיים, טיפים וחדשות מעולם הפרסום בפייסבוק." />
+        <link rel="canonical" href="https://fbpro.co.il/blog" />
+      </Helmet>
+      <div style={{ paddingTop: 72 }}>
+        <div className="section">
+          <h1 className="section-title" style={{ fontSize: 48 }}>הבלוג שלנו</h1>
+          <p className="section-subtitle">טיפים, מדריכים ותובנות מעולם הפרסום בפייסבוק</p>
+          <div className="blog-grid">
+            {published.map((post) => (
+              <div className="blog-card" key={post.id}>
+                <div className="blog-cat">{post.category}</div>
+                <h3>{post.title}</h3>
+                <p>{post.excerpt}</p>
+                <div className="blog-meta">
+                  <span>{post.author}</span>
+                  <span>•</span>
+                  <span>{post.date}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
